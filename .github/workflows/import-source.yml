@@ -1,0 +1,21 @@
+name: Import NGU 2.18 source
+on:
+  push:
+    paths:
+      - '.github/workflows/import-source.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the verified release files
+        run: |
+          sha256sum --check <<< 'bb434ffb7589a78bb027d871087f051c32dcd776fb41cc355ff5c36dd8b03cf8  NGU-2.18-source.zip'
+          unzip -oq NGU-2.18-source.zip -x '.github/*'
+          git add android ios shared docs .gitignore CHANGELOG.md LICENSE README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet || git commit -m 'Publish browsable Android, iOS and shared source for NGU 2.18'
+          git push origin HEAD:main
