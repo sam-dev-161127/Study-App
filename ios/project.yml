@@ -1,0 +1,66 @@
+name: StudyGate
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  StudyGate:
+    type: application
+    platform: iOS
+    dependencies:
+      - target: AppUsageReport
+        embed: true
+      - target: FocusWidget
+        embed: true
+      - target: DailyMonitor
+        embed: true
+    sources:
+      - Sources
+      - path: ../shared/reader.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.studygate.app
+        INFOPLIST_KEY_CFBundleDisplayName: NGU
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        CODE_SIGN_ENTITLEMENTS: StudyGate.entitlements
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  AppUsageReport:
+    type: app-extension
+    platform: iOS
+    sources: [Reports/AppUsageReport.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.studygate.app.usagereport
+        CODE_SIGN_ENTITLEMENTS: Monitor/Monitor.entitlements
+        INFOPLIST_FILE: Reports/Info.plist
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+
+  DailyMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [Monitor/DailyMonitor.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.studygate.app.dailymonitor
+        CODE_SIGN_ENTITLEMENTS: Monitor/Monitor.entitlements
+        INFOPLIST_FILE: Monitor/Info.plist
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES
+
+  FocusWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets/FocusWidget.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.studygate.app.widget
+        CODE_SIGN_ENTITLEMENTS: Widgets/Widget.entitlements
+        INFOPLIST_FILE: Widgets/Info.plist
+        SWIFT_VERSION: "5.0"
+        SKIP_INSTALL: YES

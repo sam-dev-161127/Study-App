@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.studygate.app'
+    compileSdk 35
+    defaultConfig { applicationId 'org.studygate.app'; minSdk 29; targetSdk 35; versionCode 25; versionName '2.18' }
+    buildTypes { release { minifyEnabled true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" } }
+    sourceSets.main.assets.srcDirs = ['../../shared']
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

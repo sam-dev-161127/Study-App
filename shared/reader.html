@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://i.ytimg.com; frame-src https://www.youtube-nocookie.com">
+<title>Study library</title><style>
+:root{color-scheme:light dark;--bg:Canvas;--surface:Canvas;--line:GrayText;--ink:CanvasText;--muted:GrayText;--primary:Highlight;font:16px system-ui;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{max-width:42rem;margin:auto;padding:1rem}h1{font-size:1.7rem;margin:.4rem 0 1rem}h2{font-size:1rem;margin:1.4rem 0 .5rem}p,small{color:var(--muted)}input,button{font:inherit;color:inherit}input{width:100%;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface)}button{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:var(--surface);padding:.65rem;border:0;border-bottom:1px solid var(--line)}button:first-of-type{border-radius:12px 12px 0 0}button:last-child{border-radius:0 0 12px 12px}button:focus-visible,input:focus-visible{outline:2px solid var(--primary)}img{width:32%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--line)}small{display:block;margin-top:.3rem}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}[hidden]{display:none}
+</style><h1>Study videos</h1><input id="query" type="search" placeholder="Search by title or channel" aria-label="Search recent videos by title or channel"><p id="status" role="status">Loading approved channels…</p><div id="player"></div><main id="lessons"></main>
+<script>
+function applyTheme(colors){
+ for(const key of ['bg','surface','ink','muted','line','primary'])if(/^#[a-f0-9]{6}$/i.test(colors[key]))document.documentElement.style.setProperty('--'+key,colors[key]);
+ document.documentElement.style.colorScheme=colors.dark?'dark':'light';
+}
+function filterVideos(){
+ const words=query.value.trim().toLowerCase().split(/\s+/);
+ let visible=0;
+ for(const group of lessons.children){
+   let count=0;
+   for(const row of group.querySelectorAll('button')){
+     const content=row.textContent.toLowerCase();
+     row.hidden=!words.every(word=>content.includes(word));
+     if(!row.hidden)count++;
+   }
+   group.hidden=!count && Boolean(query.value.trim());
+   visible+=count;
+ }
+ document.getElementById('status').textContent=query.value.trim()?(visible?visible+' matching video'+(visible===1?'':'s'):'No matching videos in recent uploads.'):'Recent videos from your chosen channels';
+}
+query.addEventListener('input',filterVideos);
+function receive(channel, xml) {
+  const feed = new DOMParser().parseFromString(xml, 'application/xml');
+  const section = document.createElement('section');
+  const heading = document.createElement('h2');
+  const root = feed.documentElement;
+  const yt = 'http://www.youtube.com/xml/schemas/2015';
+  const direct = (el, name, ns) => Array.from(el.children).find(n => n.localName === name && (!ns || n.namespaceURI === ns))?.textContent;
+  const matches = value => /^UC[\w-]{22}$/.test(channel) &&
+    (value === channel || value === channel.slice(2));
+  const valid = root.localName === 'feed' && matches(direct(root,'channelId',yt));
+  heading.textContent = valid ? direct(root,'title') : channel;
+  section.append(heading);
+  if (valid) for (const entry of root.getElementsByTagNameNS('*','entry')) {
+    const id = direct(entry,'videoId',yt);
+    if (!matches(direct(entry,'channelId',yt)) || !/^[\w-]{11}$/.test(id || '')) continue;
+    const button = document.createElement('button');
+    const title = direct(entry,'title') || 'Play lesson';
+    const thumbnail = new Image();
+    thumbnail.loading = 'lazy'; thumbnail.alt = '';
+    thumbnail.src = 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+    thumbnail.onerror = () => thumbnail.hidden = true;
+    const details=document.createElement('span'), author=document.createElement('small');
+    author.textContent=heading.textContent; details.append(title,author);
+    button.append(thumbnail,details);
+    button.onclick = () => {
+      const frame = document.createElement('iframe');
+      frame.title = title;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
+      frame.sandbox = 'allow-scripts allow-same-origin allow-presentation';
+      const close = document.createElement('button');
+      close.textContent = 'Close lesson';
+      close.onclick = () => { player.replaceChildren(); button.focus(); };
+      player.replaceChildren(frame, close);
+      window.scrollTo(0,0);
+    };
+    section.append(button);
+  }
+  if (section.children.length === 1) section.append('No lessons available. Check the channel ID and connection, then reopen the library.');
+  lessons.append(section);
+  filterVideos();
+}
+</script></html>

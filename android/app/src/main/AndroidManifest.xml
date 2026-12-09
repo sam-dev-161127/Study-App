@@ -1,0 +1,33 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+ <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+ <queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent><intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent></queries>
+ <application android:icon="@mipmap/pagerise" android:roundIcon="@mipmap/pagerise" android:label="NGU" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <activity android:name=".Main" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+ <activity android:name=".PauseCard" android:exported="false"/>
+ <activity android:name=".Rules" android:exported="false"/>
+ <activity android:name=".StudyBrowser" android:exported="false"/>
+ <activity android:name=".Reader" android:exported="false"/>
+ <service android:name=".FocusService" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility"/></service>
+ <receiver android:name=".RemovalAdmin" android:exported="true" android:permission="android.permission.BIND_DEVICE_ADMIN" android:label="NGU session removal guard">
+    <meta-data android:name="android.app.device_admin" android:resource="@xml/removal_guard"/>
+    <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
+ </receiver>
+ <receiver android:name=".GuardExpiry" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>
+ <receiver android:name=".FocusWidget" android:exported="false" android:label="NGU · Focus timer"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/focus_widget"/></receiver>
+ <receiver android:name=".GoalWidget" android:exported="false" android:label="NGU · Daily goal"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/goal_widget"/></receiver>
+ <receiver android:name=".StreakWidget" android:exported="false" android:label="NGU · Study streak">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/streak_widget"/>
+ </receiver>
+ <receiver android:name=".PlannerWidget" android:exported="false" android:label="NGU · Next task">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/planner_widget"/>
+ </receiver>
+ <receiver android:name=".LastSessionWidget" android:exported="false" android:label="NGU · Last session">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/last_session_widget"/>
+ </receiver>
+ </application></manifest>
